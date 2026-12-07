@@ -1,28 +1,37 @@
 # Project memory
 
-## Product
+## Product intent & audience
 
-- HelvetiaFlow / Filiale Financière Helvetia, French financing site and private client/admin management portal.
+- HelvetiaFlow / Filiale Financière Helvetia — French financing site with private client portal and admin management.
 - Next.js, React, TypeScript, Node 22; Webpack dev/build, `npm run dev:bolt` for preview.
-- Public `/demande` and PDF exports stay browser-local, without silent data collection or database submission.
-- Preserve the current light visual design and existing business rules.
+- Public `/demande` and PDF exports remain browser-local: no silent data collection, no database submission.
+- Preserve existing business rules and light visual design.
 
-## Database setup
+## Brand personality & voice
 
-- Selected target: new Bolt Database installation. Remote provisioning has NOT been performed by the local installation kit.
-- Start with `docs/bolt-database.md` and `npm run db:prepare:bolt`.
-- Canonical ADMIN migration: `supabase/migrations/202611300001_group_finance.sql`.
-- Canonical CLIENT migrations: `supabase/client-migrations/` 002 through 010. Runtime RPC version remains 9.
-- The code requires distinct ADMIN and CLIENT identity projects, compatible PostgreSQL/RPC and Auth/PKCE/invitation/TOTP APIs. Confirm actual Bolt capabilities before execution; a SQL database alone is insufficient.
-- Generated SQL, verification files and SHA-256 manifest: `.cache/bolt-database/` (ignored, regenerated from canonical sources).
-- Fresh install only, atomic transaction per target, refuses replay/existing application schemas. No fake Auth objects, demo users, opening funds, public storage or automatic financial activation.
-- First owner requires an explicitly verified ADMIN UUID in CLIENT staff, via the private provisioning procedure. Never grant privileges from client metadata or an email-only match.
-- `.env.example` lists variables. `npm run db:check-config` checks syntax/opt-ins offline, without logging values; success does not verify remote access.
-- Keep elevated keys server-only and outside Git/chat/browser bundles. Confirm secrets reach the Next.js runtime, not only Bolt Edge Functions.
-- KYC/email/scanner/avatars and public registration remain separate explicit opt-ins. New clients remain pending, with four zero-balance wallets, until manual review.
+- French-language, institutional/financial tone for a Swiss audience (client-facing and admin texts).
 
-## Validation
+## Visual design & UX direction
 
-- `npm run typecheck`, `npm test`, `npm run build`.
-- Database kit tests use embedded PostgreSQL and a simulated Auth contract, not a real Bolt deployment.
-- No deployment, database application, external payment or bank holdings verification should be inferred from a successful local test.
+- Established light visual design is to be preserved; no redesign assumed.
+
+## Decisions, constraints & rationale
+
+- **Database target**: new Bolt Database installation per `docs/bolt-database.md`; canonical migrations are `supabase/migrations/202611300001_group_finance.sql` (ADMIN) and `supabase/client-migrations/` 002–010 (CLIENT, runtime RPC v9).
+- Fresh install only: one atomic transaction per target, refuses replay or existing application schemas; no fake Auth objects, demo users, opening funds, public storage, or automatic financial activation.
+- Architecture requires two distinct identity projects (ADMIN and CLIENT) with compatible PostgreSQL/RPC and Auth/PKCE/invitation/TOTP APIs; a plain SQL database is insufficient. Code explicitly rejects a single shared identity.
+- First owner requires an explicitly verified ADMIN UUID present in CLIENT staff via private provisioning; never grant privileges from client metadata or email-only match.
+- Generated SQL/verification/manifest live in `.cache/bolt-database/` (ignored, regenerated from canonical sources via `npm run db:prepare:bolt`).
+- `.env.example` lists variables; `npm run db:check-config` checks offline syntax/opt-ins without logging values — success does not verify remote access.
+- Elevated keys must stay server-only, outside Git/chat/browser bundles; secrets must reach the Next.js runtime, not only Edge Functions.
+- KYC, email, scanner, avatars and public registration are separate explicit opt-ins; new clients stay pending with four zero-balance wallets until manual review.
+- Platform constraint observed: migrations containing their own `begin/commit` are rejected by the migration tool on this target.
+- Local tests (embedded PostgreSQL + simulated Auth contract) prove nothing about real remote deployment, external payments, or bank holdings.
+
+## Open questions & assumptions
+
+- **Blocked install (nothing modified)**: no `.env` exists (only the template) — all identity/URLs/emails/portal-server-key/opt-in variables unset; no server-side secrets configured (client portal elevated key, admin email list).
+- Only one identity/database space is available in the account, but the guide demands two separate ADMIN/CLIENT projects — architectural requirement unmet.
+- Target database is not blank: admin group schema (202611300001) and a financing-requests table already exist, so the fresh-only installer refuses to run.
+- Pending decision with the user: either provide private env vars and provision a second compatible identity project in Bolt, or adapt the architecture to a single-database setup. No writes until that decision.
+- Confirm actual Bolt capabilities (Auth/PKCE/invitation/TOTP APIs, two-project support) before any execution.
